@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Firebag Aerodrome · Live Flight Information</title>
+<title>Firebag Aerodrome YFI · Live Flight Information</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -84,7 +84,7 @@
   <div class="brand">
     <span class="plane">✈</span>
     <div>
-      <input class="airport-name" id="airportName" value="FIREBAG AERODROME · FYI" maxlength="40">
+      <input class="airport-name" id="airportName" value="FIREBAG AERODROME · YFI" maxlength="60">
       <div class="sub">Live Flight Information</div>
     </div>
   </div>
@@ -156,7 +156,7 @@
 <script>
 const STATUSES = ["ON TIME","DELAYED","BOARDING","FINAL CALL","DEPARTED","LANDED","CANCELLED"];
 const STCLASS = {"ON TIME":"st-ontime","DELAYED":"st-delayed","BOARDING":"st-boarding","FINAL CALL":"st-final","DEPARTED":"st-departed","LANDED":"st-departed","CANCELLED":"st-cancelled"};
-const SWITCH_SECONDS = 300;
+const SWITCH_SECONDS = 120;
 let mode = "dep", paused = false, remaining = SWITCH_SECONDS, editId = null;
 let state = load();
 
@@ -199,7 +199,7 @@ setInterval(()=>{ const n=new Date();
   document.getElementById("date").textContent = n.toDateString().toUpperCase();
 },500);
 
-/* ---------- 5-minute auto switch ---------- */
+/* ---------- 2-minute auto switch ---------- */
 setInterval(()=>{
   if(paused) return;
   remaining--;
@@ -313,7 +313,7 @@ function saveFlight(){
   else { d.id = Date.now(); state[mode].push(d); }
   save(); closeModal(); render(); fillFilters();
 }
-document.getElementById("airportName").value = localStorage.getItem("skyport-name") || "FIREBAG AERODROME · FYI";
+document.getElementById("airportName").value = localStorage.getItem("skyport-name") || "FIREBAG AERODROME · YFI";
 document.getElementById("airportName").addEventListener("input", save);
 
 updateTimerUI(); render(); fillFilters();
