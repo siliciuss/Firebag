@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YFI — Firebag Aerodrome · Live Flight Board</title>
+<style>
+  :root{
+    --bg:#07090d; --panel:#0d1117; --panel2:#11161f;
+    --amber:#ffc107; --amber-dim:#8a6d1a;
+    --green:#2ee66b; --red:#ff5252; --blue:#4fc3f7; --orange:#ffab40;
+    --text:#e8eaf0; --muted:#7a8296; --line:#1e2530;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background:var(--bg); color:var(--text);
+    font-family:"Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    min-height:100vh; display:flex; flex-direction:column;
+  }
+  /* ---------- header ---------- */
+  header{
+    display:flex; align-items:center; gap:24px; flex-wrap:wrap;
+    padding:18px 32px; border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg,#0b0f16,#07090d);
+  }
+  .logo{
+    width:52px; height:52px; border-radius:12px;
+    background:radial-gradient(circle at 30% 30%, #ffd54f, #ff8f00);
+    display:flex; align-items:center; justify-content:center;
+    font-size:26px; box-shadow:0 0 24px rgba(255,160,0,.35);
+  }
+  .titles h1{font-size:22px; letter-spacing:2px; color:#fff;}
+  .titles h1 span{color:var(--amber);}
+  .titles p{font-size:12px; color:var(--muted); letter-spacing:3px; text-transform:uppercase; margin-top:2px;}
+  .clock{margin-left:auto; text-align:right;}
+  .clock .time{
+    font-family:"Consolas","Courier New",monospace;
+    font-size:34px; color:var(--amber); letter-spacing:3px; line-height:1;
+    text-shadow:0 0 14px rgba(255,193,7,.45);
+  }
+  .clock .date{font-size:12px; color:var(--muted); letter-spacing:2px; margin-top:4px; text-transform:uppercase;}
+  /* ---------- toolbar ---------- */
+  .toolbar{
+    display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+    padding:14px 32px; background:var(--panel); border-bottom:1px solid var(--line);
+  }
+  .tabs{display:flex; gap:8px;}
+  .tab{
+    padding:10px 26px; border:1px solid var(--line); background:var(--panel2);
+    color:var(--muted); font-size:13px; letter-spacing:2px; text-transform:uppercase;
+    cursor:pointer; border-radius:6px; font-weight:600; transition:.15s;
+  }
+  .tab.active{background:var(--amber); color:#111; border-color:var(--amber); box-shadow:0 0 16px rgba(255,193,7,.35);}
+  .search{
+    background:var(--panel2); border:1px solid var(--line); color:var(--text);
+    padding:10px 14px; border-radius:6px; font-size:13px; width:230px; outline:none;
+  }
+  .search:focus{border-color:var(--amber);}
+  .spacer{flex:1;}
+  .btn{
+    padding:10px 18px; border-radius:6px; border:1px solid var(--line);
+    background:var(--panel2); color:var(--text); font-size:13px; cursor:pointer;
+    letter-spacing:1px; transition:.15s; font-weight:600;
+  }
+  .btn:hover{border-color:var(--amber); color:var(--amber);}
+  .btn.primary{background:var(--amber); color:#111; border-color:var(--amber);}
+  .btn.primary:hover{color:#000; box-shadow:0 0 16px rgba(255,193,7,.4);}
+  .btn.danger:hover{border-color:var(--red); color:var(--red);}
+  .btn.hidden{display:none;}
+  /* ---------- auto switch ---------- */
+  .autoswitch{
+    display:flex; align-items:center; gap:10px; margin-left:8px;
+    font-size:11px; color:var(--muted); letter-spacing:1px; text-transform:uppercase;
+    border:1px solid var(--line); background:var(--panel2); padding:6px 12px; border-radius:6px;
+  }
+  #countdown{color:var(--amber); font-weight:700; font-size:13px; min-width:40px; font-family:"Consolas",monospace;}
+  .progress{width:110px; height:5px; background:#07090d; border:1px solid var(--line); border-radius:3px; overflow:hidden;}
+  .progress>div{height:100%; background:var(--amber); width:0%; transition:width .9s linear;}
+  #swBtn{padding:4px 10px; font-size:10px;}
+  /* ---------- board ---------- */
+  .board-wrap{flex:1; overflow:auto; padding:0 32px 24px;}
+  table{width:100%; border-collapse:collapse; margin-top:18px; min-width:980px;}
+  thead th{
+    font-size:11px; letter-spacing:2px; text-transform:uppercase; color:var(--muted);
+    text-align:left; padding:12px 14px; border-bottom:2px solid var(--amber);
+    position:sticky; top:0; background:var(--bg); z-index:2;
+  }
+  tbody td{
+    padding:13px 14px; font-size:15px; border-bottom:1px solid var(--line);
+    font-family:"Consolas","Courier New",monospace;
+  }
+  tbody tr{transition:background .15s;}
+  tbody tr:hover{background:#121824;}
+  td.time{font-size:17px; color:#fff; font-weight:700;}
+  td.time.late{color:var(--red);}
+  td.flight{color:var(--amber); font-weight:700; letter-spacing:1px;}
+  td.city{color:#dfe3ec; font-weight:600;}
+  td.gate{color:var(--blue); font-weight:700; text-align:center;}
+  td.delay{font-weight:700; text-align:center;}
+  td.delay.late{color:var(--red);}
+  td.status{font-weight:700; letter-spacing:1px;}
+  .st-ontime{color:var(--green);} .st-boarding{color:var(--green); animation:pulse 1.6s infinite;}
+  .st-delayed{color:var(--red);} .st-cancelled{color:var(--red); text-decoration:line-through;}
+  .st-departed,.st-landed{color:var(--blue);} .st-final{color:var(--orange);}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.45;}}
+  tr.flash td{animation:flash 1.2s ease-out;}
+  @keyframes flash{0%{background:rgba(255,193,7,.28);}100%{background:transparent;}}
+  /* editable cells */
+  td[contenteditable="true"]{outline:1px dashed rgba(255,193,7,.5); outline-offset:-4px; border-radius:4px; cursor:text; background:rgba(255,193,7,.04);}
+  select.cell-edit{
+    background:var(--panel2); color:var(--text); border:1px solid var(--amber);
+    font:inherit; padding:4px 6px; border-radius:4px; width:100%;
+  }
+  input.cell-edit{
+    background:var(--panel2); color:var(--text); border:1px solid var(--amber);
+    font:inherit; padding:5px 8px; border-radius:4px; width:100%;
+  }
+  .del-btn{background:none; border:none; color:var(--muted); cursor:pointer; font-size:16px;}
+  .del-btn:hover{color:var(--red);}
+  .add-row td{border-bottom:1px dashed var(--line); color:var(--muted); font-size:13px; letter-spacing:1px;}
+  /* ---------- ticker & footer ---------- */
+  .ticker{
+    background:#0b0f16; border-top:1px solid var(--line);
+    display:flex; align-items:center; gap:14px; padding:11px 32px; overflow:hidden;
+  }
+  .ticker .label{
+    background:var(--red); color:#fff; font-size:11px; font-weight:800;
+    letter-spacing:2px; padding:4px 10px; border-radius:4px; white-space:nowrap; animation:pulse 1.6s infinite;
+  }
+  .ticker .msg{font-size:13px; color:var(--amber); white-space:nowrap; font-family:monospace; letter-spacing:.5px;}
+  footer{
+    display:flex; gap:28px; padding:12px 32px; background:var(--panel);
+    border-top:1px solid var(--line); font-size:12px; color:var(--muted); flex-wrap:wrap;
+  }
+  footer b{color:var(--text);}
+  .stat b{font-size:15px; font-family:monospace;}
+  .live-dot{display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--green); margin-right:6px; animation:pulse 1.4s infinite;}
+  @media (max-width:760px){
+    header,.toolbar,.board-wrap,footer,.ticker{padding-left:14px; padding-right:14px;}
+    .clock .time{font-size:24px;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">✈</div>
+  <div class="titles">
+    <h1>Firebag <span>Aerodrome - YFI</span></h1>
+    <p>Aerodrome · Terminal · Flight Information</p>
+  </div>
+  <div class="clock">
+    <div class="time" id="clock">--:--:--</div>
+    <div class="date" id="dateline">—</div>
+  </div>
+</header>
+
+<div class="toolbar">
+  <div class="tabs">
+    <button class="tab active" data-tab="departures">Departures</button>
+    <button class="tab" data-tab="arrivals">Arrivals</button>
+  </div>
+  <div class="autoswitch">
+    <span>AUTO-SWITCH</span>
+    <span id="countdown">02:00</span>
+    <div class="progress"><div id="prog"></div></div>
+    <button class="btn" id="swBtn">⏸ PAUSE</button>
+  </div>
+  <input class="search" id="search" placeholder="Search flight, city, gate…">
+  <div class="spacer"></div>
+  <button class="btn" id="liveBtn" title="Toggle simulated live updates"><span class="live-dot"></span>LIVE: ON</button>
+  <button class="btn" id="editBtn">✎ Edit Board</button>
+  <button class="btn primary hidden" id="saveBtn">✔ Save</button>
+  <button class="btn hidden" id="addBtn">＋ Add Flight</button>
+  <button class="btn danger hidden" id="resetBtn">↺ Reset Demo</button>
+</div>
+
+<div class="board-wrap">
+  <table>
+    <thead>
+      <tr id="headRow"></tr>
+    </thead>
+    <tbody id="boardBody"></tbody>
+  </table>
+</div>
+
+<div class="ticker">
+  <span class="label">ANNOUNCEMENT</span>
+  <span class="msg" id="tickerMsg">Welcome to Firebag Aerodrome. All systems operational.</span>
+</div>
+
+<footer id="stats"></footer>
+
+<script>
+/* ================= DATA ================= */
+const LS_KEY = 'aix-board-v1';
+
+const demo = () => ([
+  {id:1, tab:'departures', time:'08:15', flight:'4023', airline:'WestJet', city:'Calgary YYC', gate:'A1', delay:0, status:'Departed'},
+  {id:2, tab:'departures', time:'08:40', flight:'4001', airline:'WestJet', city:'Edmonton YEG', gate:'A01', delay:0, status:'Boarding'},
+  {id:3, tab:'departures', time:'09:05', flight:'4033', airline:'WestJet', city:'Calgary YYC', gate:'A01', delay:0, status:'On Time'},
+  {id:4, tab:'departures', time:'09:30', flight:'4019', airline:'WestJet', city:'Edmonton YEG', gate:'A01', delay:45, status:'Delayed'},
+  {id:5, tab:'departures', time:'10:10', flight:'4011', airline:'WestJet', city:'Edmonton YEG', gate:'A01', delay:0, status:'On Time'},
+  {id:6, tab:'arrivals', time:'08:25', flight:'4022', airline:'WestJet', city:'Calgary YYC', gate:'A01', delay:0, status:'Landed'},
+  {id:7,tab:'arrivals', time:'09:00', flight:'4032', airline:'WestJet', city:'Calgary YYC', gate:'A01', delay:0, status:'On Time'},
+  {id:8,tab:'arrivals', time:'09:40', flight:'4000', airline:'WestJet', city:'Edmonton YEG', gate:'A01', delay:20, status:'Delayed'},
+  {id:9,tab:'arrivals', time:'10:15', flight:'4018', airline:'WestJet', city:'Edmonton YEG', gate:'A01', delay:0, status:'On Time'},
+  {id:10,tab:'arrivals', time:'10:50', flight:'4010', airline:'WestJet', city:'Edmonton YEG', gate:'A01', delay:0, status:'On Time'},
+  {id:11,tab:'arrivals', time:'11:30', flight:'KA 3388', airline:'Kestrel Airways', city:'Seoul ICN', gate:'C12', delay:0, status:'On Time'},
+]);
+
+let flights = load();
+function load(){
+  try{ const s = localStorage.getItem(LS_KEY); if(s){ const d = JSON.parse(s);
+    d.forEach(f=>{ if(f.delay===undefined) f.delay = 0; }); return d; } }catch(e){}
+  return demo();
+}
+function save(){ localStorage.setItem(LS_KEY, JSON.stringify(flights)); }
+
+/* ================= STATE ================= */
+let tab = 'departures';
+let editing = false;
+let live = true;
+let filter = '';
+let nextId = Math.max(...flights.map(f=>f.id)) + 1;
+
+const STATUSES = ['On Time','Boarding','Delayed','Departed','Landed','Final Call','Cancelled'];
+const CITIES = ['Calgary YYC','Edmonton YEG','Saskatoon YXE','Vancouver YVR','Toronto YYZ','Victoria YYJ','Quebec City YQB',
+  'Winnipeg YWG','Regina YQR','Halifax YHZ','St. Johns YYT','Fredericton YFC','Charlottetown YYG',
+  'Yellowknife YZF','Whitehorse YXY','Iqaluit YFB'];
+const AIRLINES = ['WestJet','Kestrel Airways','NovaJet','Polaris Airlines','Solstice Air'];
+
+/* ================= HELPERS ================= */
+function bumpTime(t, mins){
+  let [h,m] = t.split(':').map(Number);
+  m += mins; h = (h + Math.floor(m/60)) % 24; m %= 60;
+  return String(h).padStart(2,'0') + ':' + String(m).padStart(2,'0');
+}
+const rnd = a => a[Math.floor(Math.random()*a.length)];
+
+/* ================= RENDER ================= */
+const $ = s => document.querySelector(s);
+const headRow = $('#headRow'), body = $('#boardBody');
+
+function render(){
+  const arr = tab === 'arrivals';
+  headRow.innerHTML = ['Time','Flight','Airline', arr?'Origin':'Destination','Gate','Delay','Status']
+    .map(h=>`<th>${h}</th>`).join('') + (editing ? '<th></th>' : '');
+
+  const rows = flights
+    .filter(f => f.tab === tab)
+    .filter(f => !filter || (f.flight+f.city+f.airline+f.gate+f.status).toLowerCase().includes(filter))
+    .sort((a,b)=> a.time.localeCompare(b.time));
+
+  body.innerHTML = rows.map(f => {
+    const stClass = 'st-' + f.status.toLowerCase().replace(/ /g,'');
+    const late = (f.delay||0) > 0;
+    const shownTime = late ? bumpTime(f.time, f.delay) : f.time;
+    const cells = editing ? editCells(f) : `
+      <td class="time ${late?'late':''}">${shownTime}</td>
+      <td class="flight">${esc(f.flight)}</td>
+      <td class="airline">${esc(f.airline)}</td>
+      <td class="city">${esc(f.city)}</td>
+      <td class="gate">${f.gate}</td>
+      <td class="delay ${late?'late':''}">${late?'+'+f.delay+'m':'—'}</td>
+      <td class="status ${stClass}">${f.status.toUpperCase()}</td>`;
+    const del = editing ? `<td><button class="del-btn" title="Delete flight" onclick="delFlight(${f.id})">✕</button></td>` : '';
+    return `<tr data-id="${f.id}">${cells}${del}</tr>`;
+  }).join('') || `<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:40px">No flights match.</td></tr>`;
+
+  renderStats();
+}
+
+function editCells(f){
+  const opts = STATUSES.map(s=>`<option ${s===f.status?'selected':''}>${s}</option>`).join('');
+  return `
+    <td><input class="cell-edit" value="${esc(f.time)}" data-k="time" placeholder="HH:MM"
+        onchange="commitField(this,${f.id})"></td>
+    <td><input class="cell-edit" value="${esc(f.flight)}" data-k="flight"
+        onchange="commitField(this,${f.id})"></td>
+    <td><input class="cell-edit" value="${esc(f.airline)}" data-k="airline" list="airlines"
+        onchange="commitField(this,${f.id})"></td>
+    <td><input class="cell-edit" value="${esc(f.city)}" data-k="city" list="cities"
+        onchange="commitField(this,${f.id})"></td>
+    <td><input class="cell-edit" value="${esc(f.gate)}" data-k="gate" style="text-align:center"
+        onchange="commitField(this,${f.id})"></td>
+    <td><input class="cell-edit" value="${f.delay||0}" data-k="delay" type="number" min="0" style="text-align:center"
+        onchange="commitField(this,${f.id})"></td>
+    <td><select class="cell-edit" data-k="status"
+        onchange="commitField(this,${f.id})">${opts}</select></td>`;
+}
+
+/* ============ EDIT BOARD: LIVE COMMIT ============ */
+window.commitField = function(el, id){
+  const f = flights.find(x=>x.id===id);
+  if(!f) return;
+  const k = el.dataset.k;
+  let v = el.value.trim();
+
+  if(k === 'time'){
+    if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(v)){
+      el.value = f.time;
+      el.style.borderColor = 'var(--red)';
+      setTimeout(()=>el.style.borderColor = '', 1200);
+      announce('⚠ Invalid time — please use HH:MM (24-hour).');
+      return;
+    }
+  }
+  if(k === 'delay'){
+    f.delay = Math.max(0, parseInt(v) || 0);
+    if(f.delay > 0 && f.status === 'On Time') f.status = 'Delayed';
+    if(f.delay === 0 && f.status === 'Delayed') f.status = 'On Time';
+    v = f.delay + ' min';
+  } else {
+    f[k] = v;
+  }
+  save();
+  render();                                  // re-render so computed time/status update
+  const tr = document.querySelector(`tr[data-id="${id}"]`);
+  if(tr) tr.classList.add('flash');
+  announce(`✔ Updated ${f.flight}: ${k} → ${v}`);
+};
+
+function renderStats(){
+  const all = flights.filter(f=>f.tab===tab);
+  const del = all.filter(f=>f.status==='Delayed').length;
+  const can = all.filter(f=>f.status==='Cancelled').length;
+  $('#stats').innerHTML = `
+    <span class="stat"><b>${all.length}</b> flights shown</span>
+    <span class="stat" style="color:var(--green)"><b>${all.length-del-can}</b> on schedule</span>
+    <span class="stat" style="color:var(--red)"><b>${del}</b> delayed</span>
+    <span class="stat" style="color:var(--red)"><b>${can}</b> cancelled</span>
+    <span class="stat" style="margin-left:auto">Firebag Aerodrome (YFI) · Demo board — data is stored locally in your browser</span>`;
+}
+
+function esc(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+/* ================= EVENTS ================= */
+function switchTab(t, auto){
+  tab = t;
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active', x.dataset.tab === t));
+  render();
+  flashAll();
+  if(auto) announce('Auto-switching to ' + (t==='departures'?'Departures':'Arrivals') + ' board…');
+}
+
+document.querySelectorAll('.tab').forEach(b => b.onclick = () => {
+  if(b.dataset.tab === tab) return;
+  switchTab(b.dataset.tab, false);
+  remaining = SWITCH_SECONDS; updateTimerUI();   // manual switch resets countdown
+});
+
+$('#search').oninput = e => { filter = e.target.value.trim().toLowerCase(); render(); };
+
+$('#editBtn').onclick = () => {
+  editing = true;
+  $('#editBtn').classList.add('hidden');
+  ['saveBtn','addBtn','resetBtn'].forEach(id=>$('#'+id).classList.remove('hidden'));
+  announce('Edit mode ON — changes are applied and saved as you type.');
+  render();
+};
+
+$('#saveBtn').onclick = () => {
+  // collect any edits not yet committed
+  document.querySelectorAll('#boardBody tr[data-id]').forEach(tr=>{
+    const f = flights.find(x=>x.id == tr.dataset.id);
+    if(!f) return;
+    tr.querySelectorAll('[data-k]').forEach(inp=>{
+      const k = inp.dataset.k; let v = inp.value.trim();
+      if(k==='delay'){ f.delay = Math.max(0, parseInt(v)||0); }
+      else if(k==='time'){ if(/^([01]\d|2[0-3]):[0-5]\d$/.test(v)) f.time = v; }
+      else if(v) f[k] = v;
+    });
+  });
+  save(); editing = false;
+  $('#editBtn').classList.remove('hidden');
+  ['saveBtn','addBtn','resetBtn'].forEach(id=>$('#'+id).classList.add('hidden'));
+  render(); flashAll();
+  announce('✔ Board saved. All updates are live.');
+};
+
+$('#addBtn').onclick = () => {
+  flights.push({id: nextId++, tab, time:'12:00', flight:'WJ 0000', airline:'WestJet',
+    city:'Calgary YYC', gate:'A01', delay:0, status:'On Time'});
+  save(); render();
+  body.scrollIntoView({block:'end'});
+};
+
+$('#resetBtn').onclick = () => {
+  if(confirm('Reset board to demo data? Your edits will be lost.')){
+    flights = demo(); save(); render();
+    announce('Demo data restored.');
+  }
+};
+
+window.delFlight = id => {
+  const f = flights.find(x=>x.id===id);
+  flights = flights.filter(x=>x.id!==id);
+  save(); render();
+  if(f) announce(`Flight ${f.flight} removed from the board.`);
+};
+
+$('#liveBtn').onclick = () => {
+  live = !live;
+  $('#liveBtn').innerHTML = live ? '<span class="live-dot"></span>LIVE: ON' : '<span class="live-dot" style="background:var(--red)"></span>LIVE: OFF';
+};
+
+/* ================= 2-MINUTE AUTO SWITCH ================= */
+const SWITCH_SECONDS = 120;
+let remaining = SWITCH_SECONDS;
+let swPaused = false;
+
+function updateTimerUI(){
+  const m = String(Math.floor(remaining/60)).padStart(2,'0');
+  const s = String(remaining%60).padStart(2,'0');
+  $('#countdown').textContent = m + ':' + s;
+  $('#prog').style.width = ((SWITCH_SECONDS - remaining) / SWITCH_SECONDS * 100) + '%';
+}
+setInterval(()=>{
+  if(swPaused || editing) return;             // hold the switch while editing
+  remaining--;
+  if(remaining < 0){ switchTab(tab==='departures'?'arrivals':'departures', true); remaining = SWITCH_SECONDS; }
+  updateTimerUI();
+}, 1000);
+
+$('#swBtn').onclick = () => {
+  swPaused = !swPaused;
+  $('#swBtn').textContent = swPaused ? '▶ RESUME' : '⏸ PAUSE';
+  announce(swPaused ? 'Auto-switch paused.' : 'Auto-switch resumed — next switch in ' + $('#countdown').textContent + '.');
+};
+updateTimerUI();
+
+/* ================= LIVE SIMULATION ================= */
+function tick(){
+  if(!live || editing || !flights.length) return;
+  const roll = Math.random();
+  const pool = flights.filter(f=>!['Cancelled','Departed','Landed'].includes(f.status));
+  if(!pool.length) return;
+  const f = rnd(pool);
+
+  if(roll < 0.35){                                   // delay
+    const d = rnd([5,10,15,20,30]);
+    f.delay = (f.delay||0) + d;
+    if(f.status !== 'Delayed') f.status = 'Delayed';
+    announce(`${f.flight} ${tab==='departures'?'to':'from'} ${f.city} is delayed by ${d} minutes.`);
+  } else if(roll < 0.55){                            // gate change
+    const newGate = rnd(['A','B','C']) + String(Math.floor(Math.random()*24)+1).padStart(2,'0');
+    announce(`Gate change: ${f.flight} ${tab==='departures'?'to':'from'} ${f.city} now ${tab==='departures'?'departs from':'arrives at'} gate ${newGate}.`);
+    f.gate = newGate;
+  } else if(roll < 0.75 && f.status==='On Time'){    // boarding
+    f.status = 'Boarding';
+    announce(`${f.flight} ${tab==='departures'?'to':'from'} ${f.city} is now boarding at gate ${f.gate}.`);
+  } else if(roll < 0.9 && f.status==='Boarding'){    // final call
+    f.status = 'Final Call';
+    announce(`Final call for ${f.flight} ${tab==='departures'?'to':'from'} ${f.city} at gate ${f.gate}.`);
+  } else {                                           // back on time
+    if(f.delay) f.delay = 0;
+    f.status = 'On Time';
+    announce(`Update: ${f.flight} is now expected on time.`);
+  }
+  save(); render();
+  const nt = document.querySelector(`tr[data-id="${f.id}"]`);
+  if(nt) nt.classList.add('flash');
+}
+
+let msgTimer;
+function announce(msg){
+  const el = $('#tickerMsg');
+  el.style.opacity = 0;
+  clearTimeout(msgTimer);
+  msgTimer = setTimeout(()=>{ el.textContent = msg; el.style.transition='opacity .4s'; el.style.opacity = 1; }, 250);
+}
+
+function flashAll(){
+  document.querySelectorAll('#boardBody tr').forEach(tr=>tr.classList.add('flash'));
+}
+
+/* ================= CLOCK ================= */
+function clock(){
+  const n = new Date();
+  $('#clock').textContent = n.toTimeString().slice(0,8);
+  $('#dateline').textContent = n.toLocaleDateString('en-US',{weekday:'long', year:'numeric', month:'long', day:'numeric'});
+}
+setInterval(clock, 1000); clock();
+setInterval(tick, 9000);
+
+/* datalists for edit mode */
+const dl1=document.createElement('datalist'); dl1.id='cities';
+dl1.innerHTML = CITIES.map(c=>`<option value="${c}">`).join('');
+const dl2=document.createElement('datalist'); dl2.id='airlines';
+dl2.innerHTML = AIRLINES.map(a=>`<option value="${a}">`).join('');
+document.body.append(dl1, dl2);
+
+render();
+announce('Welcome to Firebag Aerodrome - YFI. All systems operational.');
+</script>
+</body>
+</html>
