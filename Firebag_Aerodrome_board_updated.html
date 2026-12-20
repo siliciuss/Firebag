@@ -206,7 +206,6 @@ const demo = () => ([
   {id:8,tab:'arrivals', time:'09:40', flight:'4000', airline:'WestJet', city:'Edmonton YEG', gate:'A01', delay:20, status:'Delayed'},
   {id:9,tab:'arrivals', time:'10:15', flight:'4018', airline:'WestJet', city:'Edmonton YEG', gate:'A01', delay:0, status:'On Time'},
   {id:10,tab:'arrivals', time:'10:50', flight:'4010', airline:'WestJet', city:'Edmonton YEG', gate:'A01', delay:0, status:'On Time'},
-  {id:11,tab:'arrivals', time:'11:30', flight:'KA 3388', airline:'Kestrel Airways', city:'Seoul ICN', gate:'C12', delay:0, status:'On Time'},
 ]);
 
 let flights = load();
@@ -330,7 +329,7 @@ function renderStats(){
     <span class="stat" style="color:var(--green)"><b>${all.length-del-can}</b> on schedule</span>
     <span class="stat" style="color:var(--red)"><b>${del}</b> delayed</span>
     <span class="stat" style="color:var(--red)"><b>${can}</b> cancelled</span>
-    <span class="stat" style="margin-left:auto">Firebag Aerodrome (YFI) · Demo board — data is stored locally in your browser</span>`;
+    <span class="stat" style="margin-left:auto">Firebag Aerodrome (YFI) · Data is stored locally in your browser</span>`;
 }
 
 function esc(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
