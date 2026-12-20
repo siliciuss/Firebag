@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SKYPORT · Live Flight Information</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0e14; --panel:#111827; --line:#1f2937;
+    --amber:#ffb000; --amber-dim:#8a6110;
+    --green:#22c55e; --red:#ef4444; --blue:#38bdf8; --orange:#f97316; --grey:#9ca3af;
+    --text:#e5e7eb;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;min-height:100vh;display:flex;flex-direction:column}
+  header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 24px;background:linear-gradient(180deg,#0d1420,#0a0e14);border-bottom:2px solid var(--amber)}
+  .brand{display:flex;align-items:center;gap:14px}
+  .plane{font-size:30px;transform:rotate(45deg)}
+  .airport-name{font-size:20px;font-weight:700;color:var(--amber);letter-spacing:2px;background:none;border:none;font-family:inherit;outline:none;border-bottom:1px dashed transparent}
+  .airport-name:hover,.airport-name:focus{border-bottom-color:var(--amber-dim)}
+  .sub{font-size:11px;color:var(--grey);letter-spacing:3px;text-transform:uppercase;margin-top:2px}
+  .clock{text-align:right}
+  .clock .time{font-size:30px;font-weight:700;color:var(--amber);letter-spacing:3px}
+  .clock .date{font-size:11px;color:var(--grey);letter-spacing:2px}
+  .tabs{display:flex;gap:10px;padding:14px 24px 0;align-items:center;flex-wrap:wrap}
+  .tab{padding:12px 28px;font-size:15px;font-weight:700;letter-spacing:3px;cursor:pointer;background:#0d1420;color:var(--grey);border:1px solid var(--line);border-bottom:none;border-radius:6px 6px 0 0;transition:.2s}
+  .tab.active{background:var(--amber);color:#000;box-shadow:0 0 24px rgba(255,176,0,.35)}
+  .autoswitch{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:12px;color:var(--grey)}
+  .autoswitch .sw-btn{padding:6px 12px;font-size:11px;letter-spacing:1px;background:#0d1420;border:1px solid var(--line);color:var(--grey);cursor:pointer;font-family:inherit;border-radius:4px}
+  .autoswitch .sw-btn:hover{border-color:var(--amber);color:var(--amber)}
+  .progress{width:120px;height:6px;background:#0d1420;border:1px solid var(--line);border-radius:3px;overflow:hidden}
+  .progress>div{height:100%;background:var(--amber);width:0%}
+  #countdown{color:var(--amber);font-weight:600;min-width:44px}
+  .toolbar{display:flex;gap:12px;align-items:center;padding:12px 24px;border-bottom:1px solid var(--line);flex-wrap:wrap;background:#0b101a}
+  .toolbar input,.toolbar select{background:#0d1420;border:1px solid var(--line);color:var(--text);padding:8px 12px;font-family:inherit;font-size:13px;border-radius:4px;outline:none}
+  .toolbar input:focus,.toolbar select:focus{border-color:var(--amber)}
+  .btn{background:var(--amber);color:#000;border:none;padding:9px 18px;font-family:inherit;font-weight:700;font-size:13px;letter-spacing:1px;cursor:pointer;border-radius:4px}
+  .btn.ghost{background:#0d1420;color:var(--grey);border:1px solid var(--line)}
+  .btn:hover{filter:brightness(1.15)}
+  .board{padding:0 24px 24px;flex:1}
+  table{width:100%;border-collapse:collapse;margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  thead th{background:#0d1420;color:var(--amber);font-size:12px;letter-spacing:2px;text-transform:uppercase;padding:12px 14px;text-align:left;border-bottom:2px solid var(--amber-dim)}
+  tbody td{padding:10px 14px;font-size:14px;border-bottom:1px solid var(--line);transition:background .15s}
+  tbody tr:hover td{background:#16202f}
+  td[contenteditable]{outline:none;cursor:text;border-bottom:1px dashed transparent}
+  td[contenteditable]:hover{border-bottom-color:var(--amber-dim)}
+  td[contenteditable]:focus{background:#1c2940;border-bottom-color:var(--amber)}
+  .flight-no{color:var(--amber);font-weight:600}
+  .time-cell{font-weight:600;white-space:nowrap}
+  .delay-cell{font-weight:700}
+  select.status-sel{font-family:inherit;font-size:12px;font-weight:700;letter-spacing:1px;padding:4px 8px;border-radius:4px;border:1px solid;cursor:pointer;outline:none}
+  .st-ontime{color:var(--green);border-color:var(--green);background:rgba(34,197,94,.08)}
+  .st-delayed{color:var(--red);border-color:var(--red);background:rgba(239,68,68,.08)}
+  .st-boarding{color:var(--blue);border-color:var(--blue);background:rgba(56,189,248,.08)}
+  .st-final{color:var(--orange);border-color:var(--orange);background:rgba(249,115,22,.08)}
+  .st-departed,.st-landed{color:var(--grey);border-color:var(--grey);background:rgba(156,163,175,.08)}
+  .st-cancelled{color:var(--red);border-color:var(--red);background:rgba(239,68,68,.15);text-decoration:line-through}
+  .del-btn{background:none;border:none;color:#4b5563;cursor:pointer;font-size:15px;font-family:inherit}
+  .del-btn:hover{color:var(--red)}
+  .blink{animation:blink 1.2s steps(2) infinite}
+  @keyframes blink{50%{opacity:.25}}
+  .flip{animation:flip .5s ease}
+  @keyframes flip{0%{transform:rotateX(0)}100%{transform:rotateX(0)}50%{transform:rotateX(88deg)}}
+  .empty{padding:40px;text-align:center;color:var(--grey);letter-spacing:2px}
+  /* modal */
+  .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:10}
+  .modal-bg.open{display:flex}
+  .modal{background:var(--panel);border:1px solid var(--amber-dim);border-radius:10px;padding:24px;width:min(480px,92vw)}
+  .modal h2{color:var(--amber);font-size:16px;letter-spacing:2px;margin-bottom:16px}
+  .modal label{display:block;font-size:11px;color:var(--grey);letter-spacing:1px;margin:10px 0 4px;text-transform:uppercase}
+  .modal input,.modal select{width:100%;background:#0d1420;border:1px solid var(--line);color:var(--text);padding:9px 12px;font-family:inherit;font-size:13px;border-radius:4px;outline:none}
+  .modal input:focus,.modal select:focus{border-color:var(--amber)}
+  .modal .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .modal .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
+  footer{padding:14px 24px;border-top:1px solid var(--line);font-size:11px;color:var(--grey);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;letter-spacing:1px}
+  .hint{color:var(--amber-dim)}
+  @media(max-width:860px){thead th:nth-child(6),tbody td:nth-child(6){display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span class="plane">✈</span>
+    <div>
+      <input class="airport-name" id="airportName" value="SKYPORT INTERNATIONAL · SKP" maxlength="40">
+      <div class="sub">Live Flight Information</div>
+    </div>
+  </div>
+  <div class="clock">
+    <div class="time" id="clock">--:--:--</div>
+    <div class="date" id="date">---</div>
+  </div>
+</header>
+
+<div class="tabs">
+  <div class="tab active" id="tab-dep" onclick="manualSwitch('dep')">DEPARTURES</div>
+  <div class="tab" id="tab-arr" onclick="manualSwitch('arr')">ARRIVALS</div>
+  <div class="autoswitch">
+    <span>AUTO-SWITCH IN</span>
+    <span id="countdown">05:00</span>
+    <div class="progress"><div id="prog"></div></div>
+    <button class="sw-btn" id="pauseBtn" onclick="togglePause()">⏸ PAUSE</button>
+  </div>
+</div>
+
+<div class="toolbar">
+  <input id="search" placeholder="Search flight / city…" oninput="render()">
+  <select id="airlineFilter" onchange="render()"><option value="">All airlines</option></select>
+  <select id="statusFilter" onchange="render()"><option value="">All statuses</option></select>
+  <span style="flex:1"></span>
+  <button class="btn ghost" onclick="resetDemo()">RESET DEMO</button>
+  <button class="btn" onclick="openModal()">+ ADD FLIGHT</button>
+</div>
+
+<div class="board">
+  <table id="boardTable">
+    <thead><tr>
+      <th>TIME</th><th>FLIGHT</th><th id="cityHead">DESTINATION</th><th>AIRLINE</th><th>GATE</th><th>DELAY</th><th>STATUS</th><th></th>
+    </tr></thead>
+    <tbody id="tbody"></tbody>
+  </table>
+  <div class="empty" id="emptyMsg" style="display:none">NO FLIGHTS MATCH YOUR FILTERS</div>
+</div>
+
+<footer>
+  <span><span class="hint">✎ Click any cell to edit it live</span> — time, flight, city, airline, gate &amp; delay</span>
+  <span>STATUS: <span style="color:var(--green)">● LIVE</span> · SAVED LOCALLY IN YOUR BROWSER</span>
+</footer>
+
+<!-- Add flight modal -->
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <h2 id="modalTitle">ADD FLIGHT</h2>
+    <div class="row2">
+      <div><label>Flight no.</label><input id="f-no" placeholder="SK 101"></div>
+      <div><label id="f-city-label">Destination</label><input id="f-city" placeholder="New York"></div>
+    </div>
+    <div class="row2">
+      <div><label>Airline</label><input id="f-airline" placeholder="SkyJet"></div>
+      <div><label>Time (HH:MM)</label><input id="f-time" placeholder="14:30"></div>
+    </div>
+    <div class="row2">
+      <div><label>Gate</label><input id="f-gate" placeholder="A12"></div>
+      <div><label>Status</label><select id="f-status"></select></div>
+    </div>
+    <label>Delay (minutes)</label><input id="f-delay" type="number" min="0" value="0">
+    <div class="actions">
+      <button class="btn ghost" onclick="closeModal()">CANCEL</button>
+      <button class="btn" onclick="saveFlight()">SAVE</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STATUSES = ["ON TIME","DELAYED","BOARDING","FINAL CALL","DEPARTED","LANDED","CANCELLED"];
+const STCLASS = {"ON TIME":"st-ontime","DELAYED":"st-delayed","BOARDING":"st-boarding","FINAL CALL":"st-final","DEPARTED":"st-departed","LANDED":"st-departed","CANCELLED":"st-cancelled"};
+const SWITCH_SECONDS = 300;
+let mode = "dep", paused = false, remaining = SWITCH_SECONDS, editId = null;
+let state = load();
+
+function load(){
+  try{ const s = JSON.parse(localStorage.getItem("skyport-board")); if(s && s.dep && s.arr) return s; }catch(e){}
+  return demo();
+}
+function save(){ localStorage.setItem("skyport-board", JSON.stringify(state)); localStorage.setItem("skyport-name", document.getElementById("airportName").value); }
+function demo(){
+  const d = {
+    dep:[
+      {id:1,no:"SK 101",city:"NEW YORK JFK",airline:"SkyJet",time:"14:30",gate:"A12",delay:0,status:"BOARDING"},
+      {id:2,no:"EA 204",city:"LONDON LHR",airline:"EuroAir",time:"15:05",gate:"B07",delay:25,status:"DELAYED"},
+      {id:3,no:"TK 330",city:"ISTANBUL",airline:"Anka Airlines",time:"15:20",gate:"C03",delay:0,status:"ON TIME"},
+      {id:4,no:"SK 118",city:"TOKYO HND",airline:"SkyJet",time:"16:10",gate:"A01",delay:0,status:"ON TIME"},
+      {id:5,no:"AM 455",city:"AMSTERDAM",airline:"EuroAir",time:"16:45",gate:"B15",delay:0,status:"ON TIME"},
+      {id:6,no:"NZ 790",city:"AUCKLAND",airline:"Pacific",time:"17:30",gate:"D22",delay:10,status:"DELAYED"},
+      {id:7,no:"SK 140",city:"DUBAI",airline:"SkyJet",time:"17:55",gate:"A09",delay:0,status:"FINAL CALL"},
+      {id:8,no:"BR 610",city:"SAO PAULO",airline:"Atlantico",time:"18:20",gate:"C11",delay:0,status:"CANCELLED"}
+    ],
+    arr:[
+      {id:101,no:"SK 102",city:"NEW YORK JFK",airline:"SkyJet",time:"13:55",gate:"A12",delay:0,status:"LANDED"},
+      {id:102,no:"EA 210",city:"LONDON LHR",airline:"EuroAir",time:"14:40",gate:"B07",delay:15,status:"DELAYED"},
+      {id:103,no:"TK 331",city:"ISTANBUL",airline:"Anka Airlines",time:"15:00",gate:"C03",delay:0,status:"ON TIME"},
+      {id:104,no:"SK 121",city:"TOKYO HND",airline:"SkyJet",time:"15:35",gate:"A01",delay:40,status:"DELAYED"},
+      {id:105,no:"SG 88",city:"SINGAPORE",airline:"Pacific",time:"16:05",gate:"D20",delay:0,status:"ON TIME"},
+      {id:106,no:"AM 460",city:"AMSTERDAM",airline:"EuroAir",time:"16:50",gate:"B15",delay:0,status:"ON TIME"},
+      {id:107,no:"SK 141",city:"DUBAI",airline:"SkyJet",time:"17:40",gate:"A09",delay:5,status:"DELAYED"},
+      {id:108,no:"MX 302",city:"MEXICO CITY",airline:"Atlantico",time:"18:15",gate:"C14",delay:0,status:"ON TIME"}
+    ]
+  };
+  localStorage.setItem("skyport-board", JSON.stringify(d));
+  return d;
+}
+function resetDemo(){ if(confirm("Reset board to demo data?")){ state = demo(); render(); fillFilters(); } }
+
+/* ---------- clock ---------- */
+setInterval(()=>{ const n=new Date();
+  document.getElementById("clock").textContent = n.toTimeString().slice(0,8);
+  document.getElementById("date").textContent = n.toDateString().toUpperCase();
+},500);
+
+/* ---------- 5-minute auto switch ---------- */
+setInterval(()=>{
+  if(paused) return;
+  remaining--;
+  if(remaining < 0){ switchMode(mode==="dep"?"arr":"dep", true); return; }
+  updateTimerUI();
+},1000);
+function updateTimerUI(){
+  const m = String(Math.floor(remaining/60)).padStart(2,"0"), s = String(remaining%60).padStart(2,"0");
+  document.getElementById("countdown").textContent = m+":"+s;
+  document.getElementById("prog").style.width = ((SWITCH_SECONDS-remaining)/SWITCH_SECONDS*100)+"%";
+}
+function togglePause(){
+  paused = !paused;
+  document.getElementById("pauseBtn").textContent = paused ? "▶ RESUME" : "⏸ PAUSE";
+}
+function manualSwitch(m){
+  switchMode(m,false);
+  remaining = SWITCH_SECONDS; updateTimerUI();   // reset countdown on manual switch
+}
+function switchMode(m, auto){
+  mode = m;
+  document.getElementById("tab-dep").classList.toggle("active", m==="dep");
+  document.getElementById("tab-arr").classList.toggle("active", m==="arr");
+  document.getElementById("cityHead").textContent = m==="dep" ? "DESTINATION" : "ORIGIN";
+  const t = document.getElementById("boardTable");
+  t.classList.remove("flip"); void t.offsetWidth; t.classList.add("flip");
+  render();
+  if(auto){ remaining = SWITCH_SECONDS; } updateTimerUI();
+}
+
+/* ---------- render ---------- */
+function render(){
+  const q = document.getElementById("search").value.toLowerCase();
+  const af = document.getElementById("airlineFilter").value;
+  const sf = document.getElementById("statusFilter").value;
+  const rows = state[mode].filter(f=>
+    (!q || (f.no+f.city+f.airline).toLowerCase().includes(q)) &&
+    (!af || f.airline===af) && (!sf || f.status===sf)
+  ).sort((a,b)=> a.time.localeCompare(b.time));
+  const tb = document.getElementById("tbody");
+  tb.innerHTML = "";
+  document.getElementById("emptyMsg").style.display = rows.length ? "none" : "block";
+  rows.forEach(f=>{
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td class="time-cell" data-f="${f.id}" data-k="time" contenteditable>${f.time}</td>
+      <td class="flight-no" data-f="${f.id}" data-k="no" contenteditable>${esc(f.no)}</td>
+      <td data-f="${f.id}" data-k="city" contenteditable>${esc(f.city)}</td>
+      <td data-f="${f.id}" data-k="airline" contenteditable>${esc(f.airline)}</td>
+      <td data-f="${f.id}" data-k="gate" contenteditable>${esc(f.gate)}</td>
+      <td class="delay-cell" style="color:${f.delay>0?'var(--red)':'var(--grey)'}" data-f="${f.id}" data-k="delay" contenteditable>${f.delay>0?"+"+f.delay+"m":"—"}</td>
+      <td>
+        <select class="status-sel ${STCLASS[f.status]||'st-ontime'}" data-f="${f.id}" data-k="status" onchange="cellChange(this)">
+          ${STATUSES.map(s=>`<option ${s===f.status?"selected":""}>${s}</option>`).join("")}
+        </select>
+      </td>
+      <td><button class="del-btn" title="Delete flight" onclick="delFlight(${f.id})">✕</button></td>`;
+    tb.appendChild(tr);
+  });
+  // attach editors
+  tb.querySelectorAll("td[contenteditable]").forEach(td=>{
+    td.addEventListener("blur", ()=>cellChange(td));
+    td.addEventListener("keydown", e=>{ if(e.key==="Enter"){e.preventDefault(); td.blur();} });
+  });
+}
+function esc(s){ const d=document.createElement("div"); d.textContent=s; return d.innerHTML; }
+function cellChange(el){
+  const f = state[mode].find(x=>x.id==el.dataset.f); if(!f) return;
+  let v = el.textContent.trim();
+  if(el.dataset.k==="status"){ v = el.value; el.className = "status-sel "+(STCLASS[v]||"st-ontime"); }
+  if(el.dataset.k==="delay"){
+    const m = v.replace(/[^0-9]/g,""); f.delay = m?parseInt(m):0;
+    el.textContent = f.delay>0 ? "+"+f.delay+"m" : "—";
+    el.style.color = f.delay>0 ? "var(--red)" : "var(--grey)";
+    if(f.delay>0 && f.status==="ON TIME"){ f.status="DELAYED"; const sel=el.parentElement.querySelector(".status-sel"); sel.value="DELAYED"; sel.className="status-sel st-delayed"; }
+    if(f.delay===0 && f.status==="DELAYED"){ f.status="ON TIME"; const sel=el.parentElement.querySelector(".status-sel"); sel.value="ON TIME"; sel.className="status-sel st-ontime"; }
+  } else { f[el.dataset.k] = v.toUpperCase(); el.textContent = v.toUpperCase(); }
+  save(); fillFilters();
+}
+function delFlight(id){ if(confirm("Delete flight "+id+"?")){ state[mode]=state[mode].filter(f=>f.id!==id); save(); render(); fillFilters(); } }
+
+/* ---------- filters ---------- */
+function fillFilters(){
+  const airlines = [...new Set([...state.dep,...state.arr].map(f=>f.airline))].sort();
+  const sel = document.getElementById("airlineFilter"), cur = sel.value;
+  sel.innerHTML = '<option value="">All airlines</option>' + airlines.map(a=>`<option ${a===cur?"selected":""}>${a}</option>`).join("");
+  const ss = document.getElementById("statusFilter");
+  ss.innerHTML = '<option value="">All statuses</option>' + STATUSES.map(s=>`<option ${s===ss.value?"selected":""}>${s}</option>`).join("");
+}
+
+/* ---------- modal ---------- */
+function openModal(id){
+  editId = id||null;
+  document.getElementById("modalTitle").textContent = editId ? "EDIT FLIGHT" : "ADD "+(mode==="dep"?"DEPARTURE":"ARRIVAL");
+  document.getElementById("f-city-label").textContent = mode==="dep"?"Destination":"Origin";
+  document.getElementById("f-status").innerHTML = STATUSES.map(s=>`<option>${s}</option>`).join("");
+  if(editId){
+    const f = state[mode].find(x=>x.id===editId);
+    fno.value=f.no; fcity.value=f.city; fairline.value=f.airline; ftime.value=f.time; fgate.value=f.gate; fdelay.value=f.delay; document.getElementById("f-status").value=f.status;
+  } else { ["fno","fcity","fairline","ftime","fgate"].forEach(i=>document.getElementById(i.replace("f-","f-")).value=""); fdelay.value=0; }
+  document.getElementById("modalBg").classList.add("open");
+}
+const fno=document.getElementById("f-no"),fcity=document.getElementById("f-city"),fairline=document.getElementById("f-airline"),ftime=document.getElementById("f-time"),fgate=document.getElementById("f-gate"),fdelay=document.getElementById("f-delay");
+function closeModal(){ document.getElementById("modalBg").classList.remove("open"); }
+document.getElementById("modalBg").addEventListener("click",e=>{ if(e.target.id==="modalBg") closeModal(); });
+function saveFlight(){
+  const t = ftime.value.trim(); if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(t)){ alert("Time must be HH:MM (24h)"); return; }
+  if(!fno.value.trim()){ alert("Flight number required"); return; }
+  const d = {no:fno.value.trim().toUpperCase(),city:(fcity.value.trim()||"TBD").toUpperCase(),airline:(fairline.value.trim()||"—").toUpperCase(),time:t,gate:(fgate.value.trim()||"—").toUpperCase(),delay:Math.max(0,parseInt(fdelay.value)||0),status:document.getElementById("f-status").value};
+  if(editId){ Object.assign(state[mode].find(x=>x.id===editId), d); }
+  else { d.id = Date.now(); state[mode].push(d); }
+  save(); closeModal(); render(); fillFilters();
+}
+document.getElementById("airportName").value = localStorage.getItem("skyport-name") || "SKYPORT INTERNATIONAL · SKP";
+document.getElementById("airportName").addEventListener("input", save);
+
+updateTimerUI(); render(); fillFilters();
+</script>
+</body>
+</html>
