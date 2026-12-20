@@ -84,7 +84,7 @@
   <div class="brand">
     <span class="plane">✈</span>
     <div>
-      <input class="airport-name" id="airportName" value="FIREBAG AERODROME ·FYI" maxlength="40">
+      <input class="airport-name" id="airportName" value="FIREBAG AERODROME · FYI" maxlength="40">
       <div class="sub">Live Flight Information</div>
     </div>
   </div>
@@ -313,7 +313,7 @@ function saveFlight(){
   else { d.id = Date.now(); state[mode].push(d); }
   save(); closeModal(); render(); fillFilters();
 }
-document.getElementById("airportName").value = localStorage.getItem("skyport-name") || "FIREBAG aERODROME · FYI";
+document.getElementById("airportName").value = localStorage.getItem("skyport-name") || "FIREBAG AERODROME · FYI";
 document.getElementById("airportName").addEventListener("input", save);
 
 updateTimerUI(); render(); fillFilters();
