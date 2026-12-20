@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FYI — Firebag Aerodrome · Live Flight Board</title>
+<title>YFI — Firebag Aerodrome · Live Flight Board</title>
 <style>
   :root{
     --bg:#07090d; --panel:#0d1117; --panel2:#11161f;
@@ -133,7 +133,7 @@
 <header>
   <div class="logo">✈</div>
   <div class="titles">
-    <h1>Firebag <span>Aerodrome</span></h1>
+    <h1>Firebag <span>Aerodrome - YFI</span></h1>
     <p>Aerodrome · Terminal · Flight Information</p>
   </div>
   <div class="clock">
@@ -177,20 +177,17 @@
 const LS_KEY = 'aix-board-v1';
 
 const demo = () => ([
-  {id:1, tab:'departures', time:'08:15', flight:'AX 1204', airline:'Aurora Air',    city:'New York JFK',     gate:'A12', status:'Departed'},
-  {id:2, tab:'departures', time:'08:40', flight:'AX 0871', airline:'Aurora Air',    city:'London LHR',       gate:'B04', status:'Boarding'},
-  {id:3, tab:'departures', time:'09:05', flight:'KA 3310', airline:'Kestrel Airways',city:'Tokyo HND',       gate:'C21', status:'On Time'},
-  {id:4, tab:'departures', time:'09:30', flight:'AX 0555', airline:'Aurora Air',    city:'Paris CDG',        gate:'A07', status:'Delayed'},
-  {id:5, tab:'departures', time:'10:10', flight:'NV 7202', airline:'NovaJet',       city:'Dubai DXB',        gate:'B18', status:'On Time'},
-  {id:6, tab:'departures', time:'10:45', flight:'AX 1490', airline:'Aurora Air',    city:'Sydney SYD',       gate:'C09', status:'On Time'},
-  {id:7, tab:'departures', time:'11:20', flight:'KA 3344', airline:'Kestrel Airways',city:'Singapore SIN',   gate:'B11', status:'On Time'},
-  {id:8, tab:'departures', time:'11:55', flight:'NV 7111', airline:'NovaJet',       city:'Los Angeles LAX',  gate:'A15', status:'Cancelled'},
-  {id:9, tab:'arrivals', time:'08:25', flight:'AX 2201', airline:'Aurora Air',      city:'Chicago ORD',      gate:'A03', status:'Landed'},
-  {id:10,tab:'arrivals', time:'09:00', flight:'KA 3315', airline:'Kestrel Airways', city:'Frankfurt FRA',    gate:'B02', status:'On Time'},
-  {id:11,tab:'arrivals', time:'09:40', flight:'AX 2218', airline:'Aurora Air',      city:'Toronto YYZ',      gate:'C05', status:'Delayed'},
-  {id:12,tab:'arrivals', time:'10:15', flight:'NV 7266', airline:'NovaJet',         city:'Hong Kong HKG',    gate:'A19', status:'On Time'},
-  {id:13,tab:'arrivals', time:'10:50', flight:'AX 2230', airline:'Aurora Air',      city:'Amsterdam AMS',    gate:'B14', status:'On Time'},
-  {id:14,tab:'arrivals', time:'11:30', flight:'KA 3388', airline:'Kestrel Airways', city:'Seoul ICN',        gate:'C12', status:'On Time'},
+  {id:1, tab:'departures', time:'08:15', flight:'4023', airline:'WestJet', city:'Calgary YYC', gate:'A1', status:'Departed'},
+  {id:2, tab:'departures', time:'08:40', flight:'4001', airline:'WestJet', city:'Edmonton YEG', gate:'A01', status:'Boarding'},
+  {id:3, tab:'departures', time:'09:05', flight:'4033', airline:'WestJet', city:'Calgary YYC', gate:'A01', status:'On Time'},
+  {id:4, tab:'departures', time:'09:30', flight:'4019', airline:'WestJet', city:'Edmonton YEG', gate:'A01', status:'Delayed'},
+  {id:5, tab:'departures', time:'10:10', flight:'4011', airline:'WestJet', city:'Edmonton YEG', gate:'A01', status:'On Time'},
+  {id:6, tab:'arrivals', time:'08:25', flight:'4022', airline:'WestJet', city:'Calgary YYC', gate:'A01', status:'Landed'},
+  {id:7,tab:'arrivals', time:'09:00', flight:'4032', airline:'WestJet', city:'Calgary YYC', gate:'A01', status:'On Time'},
+  {id:8,tab:'arrivals', time:'09:40', flight:'4000', airline:'WestJet', city:'Edmonton YEG', gate:'A01', status:'Delayed'},
+  {id:9,tab:'arrivals', time:'10:15', flight:'4018', airline:'WestJet', city:'Edmonton YEG', gate:'A01', status:'On Time'},
+  {id:10,tab:'arrivals', time:'10:50', flight:'4010', airline:'WestJet', city:'Edmonton', gate:'A01', status:'On Time'},
+  {id:11,tab:'arrivals', time:'11:30', flight:'KA 3388', airline:'Kestrel Airways', city:'Seoul ICN', gate:'C12', status:'On Time'},
 ]);
 
 let flights = load();
@@ -208,10 +205,10 @@ let filter = '';
 let nextId = Math.max(...flights.map(f=>f.id)) + 1;
 
 const STATUSES = ['On Time','Boarding','Delayed','Departed','Landed','Final Call','Cancelled'];
-const CITIES = ['New York JFK','London LHR','Tokyo HND','Paris CDG','Dubai DXB','Sydney SYD','Singapore SIN',
-  'Los Angeles LAX','Chicago ORD','Frankfurt FRA','Toronto YYZ','Hong Kong HKG','Amsterdam AMS','Seoul ICN',
-  'Madrid MAD','Rome FCO','Zurich ZRH','Boston BOS','Denver DEN','Mexico City MEX'];
-const AIRLINES = ['Aurora Air','Kestrel Airways','NovaJet','Polaris Airlines','Solstice Air'];
+const CITIES = ['Calgary','Edmonton','Saskaton','Vancouver','Toronto','Victoria','Quebec City',
+  'Winnipeg','Regina','Halifax','Toronto','St. Johns','Fredericton','Charlottetown',
+  'Yellowknife','Whitehorse','Iqauit'];
+const AIRLINES = ['WestJet','Kestrel Airways','NovaJet','Polaris Airlines','Solstice Air'];
 
 /* ================= RENDER ================= */
 const $ = s => document.querySelector(s);
@@ -388,7 +385,7 @@ dl2.innerHTML = AIRLINES.map(a=>`<option value="${a}">`).join('');
 document.body.append(dl1, dl2);
 
 render();
-announce('Welcome to Firebag Aerodrome. All systems operational.');
+announce('Welcome to Firebag Aerodrome - YFI. All systems operational.');
 </script>
 </body>
 </html>
