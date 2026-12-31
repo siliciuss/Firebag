@@ -185,17 +185,37 @@ const LS_KEY = 'aix-board-v1';
 const WEEKDAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
 
 const demo = () => ([
-  {id:1, tab:'departures', flight:'4023', time:'08:15', airline:'WestJet', city:'Calgary YYC', day:'Monday', status:'Departed'},
-  {id:2, tab:'departures', flight:'4001', time:'08:40', airline:'WestJet', city:'Edmonton YEG', day:'Monday', status:'Boarding'},
-  {id:3, tab:'departures', flight:'4033', time:'09:05', airline:'WestJet', city:'Calgary YYC', day:'Tuesday', status:'On Time'},
-  {id:4, tab:'departures', flight:'4019', time:'09:30', airline:'WestJet', city:'Edmonton YEG', day:'Wednesday', status:'Delayed'},
-  {id:5, tab:'departures', flight:'4011', time:'10:10', airline:'WestJet', city:'Edmonton YEG', day:'Friday', status:'On Time'},
-  {id:6, tab:'arrivals', flight:'4022', time:'08:25', airline:'WestJet', city:'Calgary YYC', day:'Monday', status:'Landed'},
-  {id:7,tab:'arrivals', flight:'4032', time:'09:00', airline:'WestJet', city:'Calgary YYC', day:'Thursday', status:'On Time'},
-  {id:8,tab:'arrivals', flight:'4000', time:'09:40', airline:'WestJet', city:'Edmonton YEG', day:'Saturday', status:'Delayed'},
-  {id:9,tab:'arrivals', flight:'4018', time:'10:15', airline:'WestJet', city:'Edmonton YEG', day:'Tuesday', status:'On Time'},
-  {id:10,tab:'arrivals', flight:'4010', time:'10:50', airline:'WestJet', city:'Edmonton YEG', day:'Sunday', status:'On Time'},
-  {id:11,tab:'arrivals', flight:'KA 3388', time:'11:30', airline:'Kestrel Airways', city:'Seoul ICN', day:'Friday', status:'On Time'},
+  {id:1, tab:'departures', flight:'4001', time:'08:30', airline:'WestJet', city:'Edmonton YEG', day:'Monday', status:'Boarding'},
+  {id:2, tab:'departures', flight:'4023', time:'08:45', airline:'WestJet', city:'Calgary YYC', day:'Monday', status:'Boarding'},
+  {id:3, tab:'departures', flight:'4033', time:'20:25', airline:'WestJet', city:'Calgary YYC', day:'Monday', status:'Boarding'},
+  {id:4, tab:'departures', flight:'4019', time:'20:40', airline:'WestJet', city:'Edmonton YEG', day:'Monday', status:'Boarding'},
+  {id:5, tab:'departures', flight:'4011', time:'20:55', airline:'WestJet', city:'Edmonton YEG', day:'Monday', status:'Boarding'},
+  {id:6, tab:'departures', flight:'4071', time:'08:00', airline:'WestJet', city:'Saskatoon YXE', day:'Tuesday', status:'Boarding'},
+  {id:7, tab:'departures', flight:'4023', time:'08:15', airline:'WestJet', city:'Calgary YYC', day:'Tuesday', status:'Boarding'},
+  {id:8, tab:'departures', flight:'4001', time:'08:30', airline:'WestJet', city:'Edmonton YEG', day:'Tuesday', status:'Boarding'},
+  {id:9, tab:'departures', flight:'4073', time:'14:45', airline:'WestJet', city:'Saskatoon YXE', day:'Tuesday', status:'Boarding'},
+  {id:10, tab:'departures', flight:'4025', time:'15:00', airline:'WestJet', city:'Calgary YYC', day:'Tuesday', status:'Boarding'},
+  {id:11, tab:'departures', flight:'4007', time:'15:15', airline:'WestJet', city:'Edmonton YEG', day:'Tuesday', status:'Boarding'},
+  {id:12, tab:'departures', flight:'4027', time:'18:00', airline:'WestJet', city:'Calgary YYC', day:'Tuesday', status:'Boarding'},
+  {id:13, tab:'departures', flight:'4035', time:'20:10', airline:'WestJet', city:'Calgary YYC', day:'Tuesday', status:'Boarding'},
+  {id:14, tab:'departures', flight:'4041', time:'20:25', airline:'WestJet', city:'Calgary YYC', day:'Tuesday', status:'Boarding'},
+  {id:15, tab:'departures', flight:'4015', time:'20:40', airline:'WestJet', city:'Edmonton YEG', day:'Tuesday', status:'Boarding'},
+  {id:16, tab:'departures', flight:'4011', time:'20:55', airline:'WestJet', city:'Edmonton YEG', day:'Tuesday', status:'Boarding'},
+  {id:17, tab:'departures', flight:'4003', time:'08:25', airline:'WestJet', city:'Edmonton YEG', day:'Wednesday', status:'Boarding'},
+  {id:18, tab:'departures', flight:'4001', time:'08:40', airline:'WestJet', city:'Edmonton YEG', day:'Wednesday', status:'Boarding'},
+  {id:19, tab:'departures', flight:'4023', time:'08:55', airline:'WestJet', city:'Calgary YYC', day:'Wednesday', status:'Boarding'},
+  {id:20, tab:'departures', flight:'4029', time:'09:10', airline:'WestJet', city:'Calgary YYC', day:'Wednesday', status:'Boarding'},
+  {id:21, tab:'departures', flight:'4043', time:'19:10', airline:'WestJet', city:'Edmonton YEG', day:'Wednesday', status:'Boarding'},
+  {id:22, tab:'departures', flight:'4039', time:'20:10', airline:'WestJet', city:'Calgary YYC', day:'Wednesday', status:'Boarding'},
+  {id:23, tab:'departures', flight:'4033', time:'20:25', airline:'WestJet', city:'Calgary YYC', day:'Wednesday', status:'Boarding'},
+  {id:24, tab:'departures', flight:'4019', time:'20:40', airline:'WestJet', city:'Edmonton YEG', day:'Wednesday', status:'Boarding'},
+  {id:25, tab:'departures', flight:'4045', time:'20:55', airline:'WestJet', city:'Edmonton YEG', day:'Wednesday', status:'Boarding'},
+  {id:26, tab:'departures', flight:'4001', time:'08:30', airline:'WestJet', city:'Edmonton YEG', day:'Thursday', status:'Boarding'},
+  {id:27, tab:'departures', flight:'4023', time:'08:45', airline:'WestJet', city:'Calgary YYC', day:'Thursday', status:'Boarding'},
+  {id:28, tab:'departures', flight:'4031', time:'17:30', airline:'WestJet', city:'Calgary YYC', day:'Thursday', status:'Boarding'},
+  {id:29, tab:'departures', flight:'4017', time:'17:45', airline:'WestJet', city:'Edmonton YEG', day:'Thursday', status:'Boarding'},
+  {id:30, tab:'departures', flight:'4013', time:'20:25', airline:'WestJet', city:'Edmonton YEG', day:'Thursday', status:'Boarding'},
+  {id:31, tab:'departures', flight:'4037', time:'20:40', airline:'WestJet', city:'Calgary YYC', day:'Thursday', status:'Boarding'},
 ]);
 
 let flights = load();
@@ -220,8 +240,8 @@ let nextId = Math.max(...flights.map(f=>f.id)) + 1;
 const STATUSES = ['On Time','Boarding','Delayed','Departed','Landed','Final Call','Cancelled'];
 const CITIES = ['Calgary YYC','Edmonton YEG','Saskatoon YXE','Vancouver YVR','Toronto YYZ','Victoria YYJ','Quebec City YQB',
   'Winnipeg YWG','Regina YQR','Halifax YHZ','St. Johns YYT','Fredericton YFC','Charlottetown YYG',
-  'Yellowknife YZF','Whitehorse YXY','Iqaluit YFB'];
-const AIRLINES = ['WestJet','Kestrel Airways','NovaJet','Polaris Airlines','Solstice Air'];
+  'Yellowknife YZF','Whitehorse YXY','Iqaluit YFB','Kelowna YLW'];
+const AIRLINES = ['WestJet','Air Canada','Canadian North','Air North','Sunwest'];
 
 /* ================= HELPERS ================= */
 const rnd = a => a[Math.floor(Math.random()*a.length)];
@@ -463,7 +483,7 @@ $('#dayFilter').innerHTML = '<option value="">All Weekdays</option>' +
   WEEKDAYS.map(d=>`<option value="${d}">${d}</option>`).join('');
 
 render();
-announce('Welcome to Firebag Aerodrome - YFI. All systems operational.');
+announce('Welcome to Firebag Aeropuerto - YFI. All systems operational.');
 </script>
 </body>
 </html>
